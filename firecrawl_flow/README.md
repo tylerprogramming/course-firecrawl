@@ -1,56 +1,47 @@
-# {{crew_name}} Crew
+# firecrawl_flow
 
-Welcome to the {{crew_name}} Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+A CrewAI Flow that searches the web with Firecrawl, summarizes each result with a one-agent crew, and writes a markdown report.
 
-## Installation
+## Steps
 
-Ensure you have Python >=3.10 <3.13 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+`FireCrawlFlow` in `src/firecrawl_flow/main.py`:
 
-First, if you haven't already, install uv:
+1. `get_query`: prints the query and limit from the flow state.
+2. `perform_search`: Firecrawl `app.search(...)` for the past week (`tbs="qdr:w"`), with markdown and links for each result.
+3. `create_summary`: runs `SummaryCrew` once per result. It returns action items, news points, takeaways and a summary (the `Summary` model).
+4. `save_search_result`: writes `search_results.md` in the current folder (`utils/file_operations.py`).
+
+## Setup
+
+Python 3.10 to 3.12 (`pyproject.toml`: `>=3.10,<3.13`). From this folder:
 
 ```bash
 pip install uv
-```
-
-Next, navigate to your project directory and install the dependencies:
-
-(Optional) Lock the dependencies and install them by using the CLI command:
-```bash
 crewai install
 ```
 
-### Customizing
+Put these keys in a `.env` here or in the repo root (`load_dotenv()` searches parent folders, so either works):
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
-
-- Modify `src/firecrawl_flow/config/agents.yaml` to define your agents
-- Modify `src/firecrawl_flow/config/tasks.yaml` to define your tasks
-- Modify `src/firecrawl_flow/crew.py` to add your own logic, tools and specific args
-- Modify `src/firecrawl_flow/main.py` to add custom inputs for your agents and tasks
-
-## Running the Project
-
-To kickstart your flow and begin execution, run this from the root folder of your project:
-
-```bash
-crewai run
+```env
+FIRECRAWL_API_KEY=fc-your-key-here
+OPENAI_API_KEY=your-openai-key-here
 ```
 
-This command initializes the firecrawl_flow Flow as defined in your configuration.
+The summary agent sets no `llm`, so crewAI uses its default OpenAI model (`gpt-4o-mini` in crewai 0.x).
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+## Run
 
-## Understanding Your Crew
+```bash
+uv run python -m firecrawl_flow.main
+```
 
-The firecrawl_flow Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+It asks for a query and a result limit (default 3). Do not use `crewai run` or `python src/firecrawl_flow/main.py`. The root README's "Usage" section explains why both fail.
 
-## Support
+## Files
 
-For support, questions, or feedback regarding the {{crew_name}} Crew or crewAI.
-
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
-
-Let's create wonders together with the power and simplicity of crewAI.
+- `src/firecrawl_flow/main.py`: the flow and `kickoff(query, limit)`.
+- `src/firecrawl_flow/models.py`: `SearchResult`, `Summary`, `FireCrawlState`.
+- `src/firecrawl_flow/crews/summary_crew/`: the summary agent and task.
+- `src/firecrawl_flow/utils/file_operations.py`: the markdown report writer.
+- `search_results.md`: a sample report.
+- `src/firecrawl_flow/tools/custom_tool.py`: unused CrewAI template scaffolding.
