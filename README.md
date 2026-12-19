@@ -57,7 +57,8 @@ This repository contains a comprehensive collection of FireCrawl examples, from 
 5. **Try the advanced flow**:
    ```bash
    cd firecrawl_flow
-   crewai run
+   crewai install
+   uv run python -m firecrawl_flow.main
    ```
 
 ## 📖 Basic Examples (01-12)
@@ -248,13 +249,18 @@ crewai install
 
 ### Usage
 
-```bash
-# Interactive mode
-crewai run
+From `firecrawl_flow/`, after `crewai install`:
 
-# Or run directly
-python src/firecrawl_flow/main.py
+```bash
+uv run python -m firecrawl_flow.main
 ```
+
+It asks for a query and a result limit, then writes `search_results.md` in the folder you ran it from.
+
+`crewai run` and `python src/firecrawl_flow/main.py` do not work for this flow:
+
+- `crewai run` runs the `kickoff` script, which calls `kickoff()` with no arguments, but `kickoff(query, limit)` needs both, so it stops with a `TypeError`. Only the `python -m` path reaches the `input()` prompts in `main.py`.
+- `python src/firecrawl_flow/main.py` runs `main.py` as a loose script, so its relative imports (`from .crews...`) fail with "attempted relative import with no known parent package".
 
 **Example Session**:
 ```
@@ -339,7 +345,8 @@ python 03_scrape_with_params.py
 **Advanced Flow Project**:
 ```bash
 cd firecrawl_flow
-crewai run
+crewai install
+uv run python -m firecrawl_flow.main
 ```
 
 ## 📈 Learning Path
